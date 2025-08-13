@@ -1,19 +1,25 @@
 import React, { useContext } from 'react';
 import { assets } from '../assets/assets';
 import { AdminContext } from '../context/AdminContext';
+import { DoctorContext } from '../context/DoctorContext';
 import { useNavigate } from 'react-router-dom';
 
 const Navbar = () => {
   const { aToken, setAToken } = useContext(AdminContext);
+  const { dToken, setDToken } = useContext(DoctorContext);
 
-  const navigate =useNavigate()
+  const navigate = useNavigate();
 
   const logout = () => {
-    navigate('/')
     if (aToken) {
-      setAToken('');
       localStorage.removeItem('aToken');
+      setAToken(null);
     }
+    if (dToken) {
+      localStorage.removeItem('dToken');
+      setDToken(null);
+    }
+    navigate('/login'); // go to login page after logout
   };
 
   return (
@@ -25,7 +31,7 @@ const Navbar = () => {
           alt="Admin Logo"
         />
         <p className="text-white bg-blue-600 px-3 py-1 rounded-full text-sm font-semibold">
-          {aToken ? 'Admin' : 'Doctor'}
+          {aToken ? 'Admin' : dToken ? 'Doctor' : 'Guest'}
         </p>
       </div>
       <button

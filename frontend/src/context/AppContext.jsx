@@ -34,21 +34,22 @@ const AppContextProvider = (props) => {
     }
   } 
 
-  const loadUserProfileData = async() =>{
-    try{
-
-      const {data} = await axios.get(backendUrl + '/api/user/get-profile', {headers:{token}} )
-      if(data.success){
-        setUserData(data.success)
-      }
-      else{
-        toast.error(data.message)
-      }
-    }catch(error){
-      console.log(error)
-      toast.error(error.message)
+  const loadUserProfileData = async () => {
+  try {
+    const { data } = await axios.get(backendUrl + '/api/user/get-profile', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (data.success) {
+      setUserData(data.user);
+    } else {
+      toast.error(data.message);
     }
+  } catch (error) {
+    console.log(error);
+    toast.error(error.message);
   }
+};
+
     
 
    const value = {
@@ -73,7 +74,9 @@ const AppContextProvider = (props) => {
     }
 
   },[token])
+  console.log("app context provider called")
   return (
+    
     <AppContext.Provider value={value}>
       {props.children}
     </AppContext.Provider>

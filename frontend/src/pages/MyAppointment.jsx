@@ -8,66 +8,67 @@ import { useNavigate, useParams } from 'react-router-dom'
 const MyAppointment = () => {
   const { backendUrl, token, getDoctorsData } = useContext(AppContext)
 
-  const [appointments, setAppointments]= useState([])
-const months = [ "","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+  const [appointments, setAppointments] = useState([])
+  const months = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-const slotDateFormat = (slotDate)=> {
-  const dateArray = slotDate.split('_')
-  return dateArray[0]+ " "+months[Number(dateArray[1])] + " " + dateArray[2]
-}
-const navigate = useNavigate()
-
-  const getUserAppointments = async()=>{
-    try{
-const {data}= await axios.get(backendUrl+'/api/user/appointments', {headers:{token}})
-
-if(data.success){
-  setAppointments(data.appointments.reverse())
-  console.log(data.appointments)
-}
-    }
-    catch(error){
-console.log(error)
-toast.error(error.message)
-    }
+  const slotDateFormat = (slotDate) => {
+    const dateArray = slotDate.split('_')
+    return dateArray[0] + " " + months[Number(dateArray[1])] + " " + dateArray[2]
   }
+  const navigate = useNavigate()
 
-const cancelAppointment = async (appointmentId) =>{
-  try{
- const {data} = await axios.post(backendUrl +'/api/user/cancel-appointment', {appointmentId}, {headers:{token}})
- if(data.success){
-  toast.success(data.message)
-  getUserAppointments()
-  getDoctorsData()
- }
- else{
-  toast.error(data.message)
- }
-  }
-  catch(error){
-console.log(error)
-toast.error(error.message)
+  const getUserAppointments = async () => {
+    try {
+      const { data } = await axios.get(backendUrl + '/api/user/appointments', { headers: { token } })
+      console.log("data : ", data)
+
+      if (data.success) {
+        setAppointments(data.appointments.reverse())
+        console.log(data.appointments)
+      }
+    }
+    catch (error) {
+      console.log(error)
+      toast.error(error.message)
     }
   }
 
-//   const appointmentRazorpay = async (appointmentId) => {
-// try{
-// const {data} = await axios.post(backendUrl + '/api/user/payment-razorpay', {appointmentId}, {headers:{token}})
+  const cancelAppointment = async (appointmentId) => {
+    try {
+      const { data } = await axios.post(backendUrl + '/api/user/cancel-appointment', { appointmentId }, { headers: { token } })
+      if (data.success) {
+        toast.success(data.message)
+        getUserAppointments()
+        getDoctorsData()
+      }
+      else {
+        toast.error(data.message)
+      }
+    }
+    catch (error) {
+      console.log(error)
+      toast.error(error.message)
+    }
+  }
 
-// if(data.success){
-//   console.log
-// }
-// }
-// catch(error){
+  //   const appointmentRazorpay = async (appointmentId) => {
+  // try{
+  // const {data} = await axios.post(backendUrl + '/api/user/payment-razorpay', {appointmentId}, {headers:{token}})
 
-// }
-//   }
+  // if(data.success){
+  //   console.log
+  // }
+  // }
+  // catch(error){
 
-  useEffect(()=>{
-if(token){
-  getUserAppointments
-}
-  },[token])
+  // }
+  //   }
+
+  useEffect(() => {
+    if (token) {
+      getUserAppointments()
+    }
+  }, [token, navigate])
 
   return (
     <div className="py-8 px-4 sm:px-8">
@@ -103,12 +104,12 @@ if(token){
 
             {/* Action Buttons */}
             <div className="flex flex-col gap-2 md:items-end items-center">
-                {!item.cancelled &&  <button onClick={()=>appointmentRazorpay(item._id)} className="border border-primary text-primary px-4 py-2 rounded hover:bg-primary hover:text-white transition">
+              {!item.cancelled && <button onClick={() => appointmentRazorpay(item._id)} className="border border-primary text-primary px-4 py-2 rounded hover:bg-primary hover:text-white transition">
                 Pay Online
               </button>}
-              {!item.cancelled && <button onClick={()=>cancelAppointment(item._id)} className="border border-red-500 text-red-500 px-4 py-2 rounded hover:bg-red-500 hover:text-white transition">
+              {!item.cancelled && <button onClick={() => cancelAppointment(item._id)} className="border border-red-500 text-red-500 px-4 py-2 rounded hover:bg-red-500 hover:text-white transition">
                 Cancel Appointment
-              </button> }
+              </button>}
               {item.cancelled && <button className=' sm:min-w-48 py-2 border border-red-500 rounded text-red-500'>Appointment cancelled</button>}
             </div>
           </div>

@@ -11,7 +11,7 @@ const MyProfile = () => {
 
   const [isEdit, setIsEdit] = useState(false)
 
-  const [Image, setImage] = useState(false)
+  const [image, setImage] = useState(false)
 
   const updateUserProfileData = async () => {
 try {
@@ -26,7 +26,7 @@ try {
       const { data } = await axios.post(backendUrl + '/api/user/update-profile', formData, { headers: { token } })
       if (data.success) {
         toast.success(data.message)
-        await loadUserprofileData()
+        await loadUserProfileData()
         setIsEdit(false)
         setImage(false)
       }
@@ -57,7 +57,7 @@ try {
                 <img className='w-36 rounded opacity-75' src= {image ? URL.createObjectURL(image): userData.image} alt="" />
                 <img className='w-10 absolute bottom-12 right-12' src= {image ? '': assets.upload_icon } alt="" />
               </div>
-              <input onChange={()=>setimage(e.target.files[0])} type="file"  id="image" hidden />
+              <input onChange={()=>setImage(e.target.files[0])} type="file"  id="image" hidden />
             </label>
             : <img src={userData.image} alt="Profile" className="w-32 h-32 rounded-full object-cover border shadow-md" />
         }

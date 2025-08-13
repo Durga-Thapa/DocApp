@@ -3,13 +3,17 @@ import { assets } from '../assets/assets';
 import { AdminContext } from '../context/AdminContext';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { DoctorContext } from '../context/DoctorContext';
+import { AppContext } from '../context/AppContext';
 
 const Login = () => {
+ 
   const [state, setState] = useState('Admin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const { setAToken, backendUrl } = useContext(AdminContext);
+  const {setDToken} = useContext(DoctorContext)
 
   const onSubmitHandler = async (event) => {
     event.preventDefault();
@@ -25,7 +29,15 @@ const Login = () => {
         }
       } else {
         // Handle doctor login here if needed
-        toast.info('Doctor login not implemented yet.');
+        const {data} = await axios.post(backendUrl + '/api/doctor/login', {email,password})
+        if (data.success) {
+          localStorage.setItem('dToken', data.token);
+          setDToken(data.token);
+          console.log(data.token)
+          toast.success('Login successful!');
+        } else {
+          toast.error(data.message || 'Login failed!');
+        }
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || 'Login failed. Please try again.');

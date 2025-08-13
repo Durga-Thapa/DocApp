@@ -1,15 +1,11 @@
-import multer from 'multer'
-import express from 'express'
+import multer from 'multer';
 
-const app = express();
-app.use(express.json());
+const storage = multer.diskStorage({
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + '-' + file.originalname);
+  }
+});
 
-const storage=multer.diskStorage({
-    filename:function(req, file, callback){
-        callback(null, file.originalname)
-    }
-})
+const upload = multer({ storage });
 
-const upload=multer({storage})
-
-export default upload
+export default upload;

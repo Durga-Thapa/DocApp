@@ -6,7 +6,6 @@ import RelatedDoctors from '../components/RelatedDoctors'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 
-
 const Appointment = () => {
   const { docId } = useParams()
   const { doctors, currencySymbol, backendUrl, token, getDoctorsData } = useContext(AppContext)
@@ -21,22 +20,20 @@ const Appointment = () => {
 
   const fetchDocInfo = () => {
     const foundDoc = doctors.find(doc => doc._id === docId)
-    setDocInfo(foundDoc)
+    setDocInfo(foundDoc || null)
   }
 
   const getAvailableSlots = async () => {
+    if (!docInfo) return
     let today = new Date()
-
+    const newSlots = []
 
     for (let i = 0; i < 7; i++) {
       let currentDate = new Date(today)
       currentDate.setDate(today.getDate() + i)
 
-
-      //setting end time of the date with index
-
       let endTime = new Date()
-      endTime.setDate(today.getDate() + 1)
+      endTime.setDate(today.getDate() + i)
       endTime.setHours(21, 0, 0, 0)
 
       if (today.getDate() === currentDate.getDate()) {
@@ -49,67 +46,62 @@ const Appointment = () => {
       let timeSlots = []
       while (currentDate < endTime) {
         let formattedTime = currentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-
-
         let day = currentDate.getDate()
         let month = currentDate.getMonth() + 1
         let year = currentDate.getFullYear()
 
-        const slotDate = day + "_" + month + "_" + year
-        const slotTime = formattedTime
-
-        const isSlotAvailable = docInfo.slots_booked[slotDate] && docInfo.slots_booked[slotDate].includes(slotTime) ? false : true
+        const slotDate = `${day}_${month}_${year}`
+        const isSlotAvailable = !(docInfo?.slots_booked?.[slotDate]?.includes(formattedTime))
 
         if (isSlotAvailable) {
-          //add slot to array
           timeSlots.push({
             datetime: new Date(currentDate),
             time: formattedTime
           })
-
         }
 
-
-
-        //Increment current time by 30 minutes
         currentDate.setMinutes(currentDate.getMinutes() + 30)
       }
 
-      setDocSlots(prev => ([...prev, timeSlots]))
+      newSlots.push(timeSlots)
     }
 
-
+    setDocSlots(newSlots)
   }
+
   const bookAppointment = async () => {
     if (!token) {
-      toast.warn('login to book appointment')
+      toast.warn('Login to book appointment')
       return navigate('/login')
     }
-    try {
 
-      const date = docSlots[slotIndex][0].datetime
+    try {
+      const date = docSlots[slotIndex]?.[0]?.datetime
+      if (!date || !slotTime) {
+        toast.error("Select a valid slot")
+        return
+      }
 
       let day = date.getDate()
-      let month = day.getMonth() + 1
+      let month = date.getMonth() + 1
       let year = date.getFullYear()
 
-      const slotDate = day + "_" + month + "_" + year
+      const slotDate = `${day}_${month}_${year}`
 
-      const { data } = await axios.post(backendUrl + '/api/user/book-appointment', { docId, slotDate, slotTime }, { headers: { token } })
+      const { data } = await axios.post(
+        `${backendUrl}/api/user/book-appointment`,
+        { docId, slotDate, slotTime },
+        { headers: { token } }
+      )
 
       if (data.success) {
         toast.success(data.message)
         getDoctorsData()
         navigate('/my-appointments')
-      }
-      else {
+      } else {
         toast.error(data.message)
       }
-
-    }
-
-
-    catch (error) {
+    } catch (error) {
       console.log(error)
       toast.error(error.message)
     }
@@ -120,12 +112,8 @@ const Appointment = () => {
   }, [doctors, docId])
 
   useEffect(() => {
-    getAvailableSlots()
+    if (docInfo) getAvailableSlots()
   }, [docInfo])
-
-  useEffect(() => {
-    console.log(docSlots);
-  }, [docSlots])
 
   return docInfo && (
     <div>
@@ -159,34 +147,41 @@ const Appointment = () => {
       <div className='sm:ml-72 sm:pl-4 font-medium text-gray-700 mt-8'>
         <p>Booking Slots</p>
         <div className='flex gap-3 items-center w-full overflow-x-scroll mt-4'>
-          {
-            docSlots.length && docSlots.map((item, index) => (
-              <div onClick={() => setSlotIndex(index)} className={`text-center py-6 min-w-16 rounded rounded-full cursor-pointer ${slotIndex === index ? 'bg-primary text-white' : 'border border-gray-500'}`} key={index}>
-                <p> {item[9] && daysOfWeek[item[0].datetime.getDay()]}</p>
-                <p>{item[0] && item[0].datetime.getDate()}</p>
+          {docSlots.length > 0 && docSlots.map((item, index) => {
+            const firstSlot = item[0]
+            const date = firstSlot?.datetime
+            return (
+              <div
+                onClick={() => setSlotIndex(index)}
+                className={`text-center py-6 min-w-16 rounded-full cursor-pointer ${slotIndex === index ? 'bg-primary text-white' : 'border border-gray-500'}`}
+                key={index}
+              >
+                <p>{date ? daysOfWeek[date.getDay()] : '---'}</p>
+                <p>{date ? date.getDate() : '--'}</p>
               </div>
-            ))
-          }
+            )
+          })}
         </div>
         <div className='flex items-center gap-3 w-full overflow-x-scroll mt-4'>
-          {docSlots.length && docSlots[slotIndex].map((item, index) => (
-            <p onClick={() => setSlotTime(item.time)} className={`text-sm font-light flex-shrink-0 px-5 py-2 rounded-full cursor-pointer ${item.time === slotTime ? 'bg-primary text-white' : 'text-gray-400 border border-gray-500'}`} key={index}>
+          {docSlots.length > 0 && docSlots[slotIndex]?.map((item, index) => (
+            <p
+              onClick={() => setSlotTime(item.time)}
+              className={`text-sm font-light flex-shrink-0 px-5 py-2 rounded-full cursor-pointer ${item.time === slotTime ? 'bg-primary text-white' : 'text-gray-400 border border-gray-500'}`}
+              key={index}
+            >
               {item.time.toLowerCase()}
             </p>
           ))}
         </div>
-        <button onClick={bookAppointment} className='bg-primary text-white text-sm font-light px-14 py-3 rounded-full my-6 ' >Book an appointment</button>
+        <button onClick={bookAppointment} className='bg-primary text-white text-sm font-light px-14 py-3 rounded-full my-6'>
+          Book an appointment
+        </button>
       </div>
 
-
-
-
-      {/*--------- Listing related doctors-----*/}
+      {/* Related Doctors */}
       {docInfo && (
         <RelatedDoctors docId={docId} speciality={docInfo.speciality} />
       )}
-
-
     </div>
   )
 }

@@ -3,23 +3,20 @@ import { assets } from "../../assets/assets";
 import { AdminContext } from "../../context/AdminContext";
 import { toast } from "react-toastify";
 import axios from "axios";
-import { data } from "react-router-dom";
-
 
 const AddDoctor = () => {
-  const [docImg, setDocImg] = useState(false);
+  const [docImg, setDocImg] = useState(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [experience, setExperience] = useState("1 year");
   const [fees, setFees] = useState("");
   const [about, setAbout] = useState("");
-  const [speciality, setSpeciality] = useState("General physician");
+  const [speciality, setSpeciality] = useState("General Physician");
   const [degree, setDegree] = useState("");
-  const [address1, setAddress1] = useState("")
+  const [address1, setAddress1] = useState("");
   const [address2, setAddress2] = useState("");
-const { backendUrl, aToken } = useContext(AdminContext);
-
+  const { backendUrl, aToken } = useContext(AdminContext);
 
   const onSubmitHandler = async (event) => {
     event.preventDefault();
@@ -41,36 +38,37 @@ const { backendUrl, aToken } = useContext(AdminContext);
       formData.append('degree', degree);
       formData.append('address', JSON.stringify({ line1: address1, line2: address2 }));
 
-      formData.forEach((value, key) => {
-        console.log(`${key}: ${value}`);
-      });
-
-      const { data } = await axios.post(backendUrl + '/api/admin/add-doctor', formData, { headers: { atoken: aToken } })
+      const { data } = await axios.post(
+        backendUrl + '/api/admin/add-doctor',
+        formData,
+        { headers: { atoken: aToken } }
+      );
 
       if (data.success) {
-        toast.success(data.message)
-        setDocImg(false)
-        setName('')
-        setPassword('')
-        setEmail('')
-        setAddress1('')
-        setAddress2('')
-        setDegree('')
-        setAbout('')
-        setFees('')
-
+        toast.success(data.message);
+        setDocImg(null);
+        setName('');
+        setPassword('');
+        setEmail('');
+        setAddress1('');
+        setAddress2('');
+        setDegree('');
+        setAbout('');
+        setFees('');
+        setExperience('1 year');
+        setSpeciality('General Physician');
+      } else {
+        toast.error(data.message);
       }
-      else {
-        toast.error(data.message)
-      }
-
     } catch (error) {
-      toast.error(error)
-      console.log(error)
+      toast.error(error.response?.data?.message || error.message);
+      console.log(error);
     }
   };
 
-  return (
+  // ...rest of your JSX form (unchanged)...
+
+ return (
 
     <form onSubmit={onSubmitHandler} className="m-5 w-full"
     >
@@ -167,6 +165,8 @@ const { backendUrl, aToken } = useContext(AdminContext);
     </form>
 
   );
-};
+}
 
-export default AddDoctor;
+
+
+export default AddDoctor

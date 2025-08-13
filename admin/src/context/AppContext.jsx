@@ -7,7 +7,7 @@ const AppContextProvider =(props)=>{
     const currency = '$'
     const calculateAge = (dob)=> {
         const today= new Date()
-        const birthDate = new date(dob)
+        const birthDate = new Date(dob)
 
         let age = today.getFullYear() - birthDate.getFullYear()
         return age
